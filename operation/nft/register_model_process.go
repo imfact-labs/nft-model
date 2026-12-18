@@ -120,7 +120,7 @@ func (opp *RegisterModelProcessor) Process(
 		}
 	}
 
-	policy := types.NewCollectionPolicy(fact.Name(), fact.Royalty(), fact.URI(), fact.WhiteList())
+	policy := types.NewCollectionPolicy(fact.Name(), fact.Symbol(), fact.Royalty(), fact.URI(), fact.WhiteList())
 	design := types.NewDesign(fact.Contract(), fact.Sender(), true, 0, policy)
 	if err := design.IsValid(nil); err != nil {
 		return nil, base.NewBaseOperationProcessReasonError("invalid collection design, %v: %w", fact.Contract(), err), nil

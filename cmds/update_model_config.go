@@ -16,14 +16,12 @@ type UpdateModelConfigCommand struct {
 	ccmds.OperationFlags
 	Sender   ccmds.AddressFlag    `arg:"" name:"sender" help:"sender address" required:"true"`
 	Contract ccmds.AddressFlag    `arg:"" name:"contract" help:"contract address" required:"true"`
-	Name     string               `arg:"" name:"name" help:"collection name" required:"true"`
 	Royalty  uint                 `arg:"" name:"royalty" help:"royalty parameter; 0 <= royalty param < 100" required:"true"`
 	Currency ccmds.CurrencyIDFlag `arg:"" name:"currency" help:"currency id" required:"true"`
 	URI      string               `name:"uri" help:"collection uri" optional:""`
 	White    ccmds.AddressFlag    `name:"white" help:"whitelisted address" optional:""`
 	sender   base.Address
 	contract base.Address
-	name     types.CollectionName
 	royalty  types.PaymentParameter
 	uri      types.URI
 	white    []base.Address
@@ -73,13 +71,6 @@ func (cmd *UpdateModelConfigCommand) parseFlags() error {
 		cmd.contract = a
 	}
 
-	name := types.CollectionName(cmd.Name)
-	if err := name.IsValid(nil); err != nil {
-		return err
-	} else {
-		cmd.name = name
-	}
-
 	royalty := types.PaymentParameter(cmd.Royalty)
 	if err := royalty.IsValid(nil); err != nil {
 		return err
@@ -104,7 +95,6 @@ func (cmd *UpdateModelConfigCommand) createOperation() (base.Operation, error) {
 		[]byte(cmd.Token),
 		cmd.sender,
 		cmd.contract,
-		cmd.name,
 		cmd.royalty,
 		cmd.uri,
 		cmd.white,

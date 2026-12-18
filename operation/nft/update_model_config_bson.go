@@ -17,7 +17,6 @@ func (fact UpdateModelConfigFact) MarshalBSON() ([]byte, error) {
 			"token":            fact.BaseFact.Token(),
 			"sender":           fact.sender,
 			"contract":         fact.contract,
-			"name":             fact.name,
 			"royalty":          fact.royalty,
 			"uri":              fact.uri,
 			"minter_whitelist": fact.whitelist,
@@ -29,7 +28,6 @@ type UpdateModelConfigFactBSONUnmarshaler struct {
 	Hint      string   `bson:"_hint"`
 	Sender    string   `bson:"sender"`
 	Contract  string   `bson:"contract"`
-	Name      string   `bson:"name"`
 	Royalty   uint     `bson:"royalty"`
 	URI       string   `bson:"uri"`
 	Whitelist []string `bson:"minter_whitelist"`
@@ -58,7 +56,7 @@ func (fact *UpdateModelConfigFact) DecodeBSON(b []byte, enc *bsonenc.Encoder) er
 	}
 	fact.BaseHinter = hint.NewBaseHinter(ht)
 
-	if err := fact.unpack(enc, uf.Sender, uf.Contract, uf.Name, uf.Royalty, uf.URI, uf.Whitelist, uf.Currency); err != nil {
+	if err := fact.unpack(enc, uf.Sender, uf.Contract, uf.Royalty, uf.URI, uf.Whitelist, uf.Currency); err != nil {
 		return common.DecorateError(err, common.ErrDecodeBson, *fact)
 	}
 

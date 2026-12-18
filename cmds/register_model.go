@@ -17,6 +17,7 @@ type RegisterModelCommand struct {
 	Sender    ccmds.AddressFlag    `arg:"" name:"sender" help:"sender address" required:"true"`
 	Contract  ccmds.AddressFlag    `arg:"" name:"contract" help:"contract account to register policy" required:"true"`
 	Name      string               `arg:"" name:"name" help:"collection name" required:"true"`
+	Symbol    string               `arg:"" name:"symbol" help:"collection symbol" required:"true"`
 	Royalty   uint                 `arg:"" name:"royalty" help:"royalty parameter; 0 <= royalty param < 100" required:"true"`
 	Currency  ccmds.CurrencyIDFlag `arg:"" name:"currency" help:"currency id" required:"true"`
 	URI       string               `name:"uri" help:"collection uri" optional:""`
@@ -24,6 +25,7 @@ type RegisterModelCommand struct {
 	sender    base.Address
 	contract  base.Address
 	name      types.CollectionName
+	symbol    types.CollectionSymbol
 	royalty   types.PaymentParameter
 	uri       types.URI
 	whitelist []base.Address
@@ -81,6 +83,13 @@ func (cmd *RegisterModelCommand) parseFlags() error {
 		cmd.name = name
 	}
 
+	symbol := types.CollectionSymbol(cmd.Symbol)
+	if err := symbol.IsValid(nil); err != nil {
+		return err
+	} else {
+		cmd.symbol = symbol
+	}
+
 	royalty := types.PaymentParameter(cmd.Royalty)
 	if err := royalty.IsValid(nil); err != nil {
 		return err
@@ -113,6 +122,7 @@ func (cmd *RegisterModelCommand) createOperation() (base.Operation, error) {
 		cmd.sender,
 		cmd.contract,
 		cmd.name,
+		cmd.symbol,
 		cmd.royalty,
 		cmd.uri,
 		cmd.whitelist,

@@ -110,6 +110,14 @@ func (opp *UpdateModelConfigProcessor) PreProcess(
 				Errorf("nft service in contract account %v has already been deactivated ", fact.Contract())), nil
 	}
 
+	if _, ok := design.Policy().(types.CollectionPolicy); !ok {
+		return nil, base.NewBaseOperationProcessReasonError(
+			"%v",
+			common.ErrMPreProcess.
+				Wrap(common.ErrMTypeMismatch).
+				Errorf("expected %T, not %T", types.CollectionPolicy{}, design.Policy())), nil
+	}
+
 	return ctx, nil, nil
 }
 
@@ -128,6 +136,10 @@ func (opp *UpdateModelConfigProcessor) Process(
 	if err != nil {
 		return nil, base.NewBaseOperationProcessReasonError("collection design value not found, %v: %w", fact.Contract(), err), nil
 	}
+	policy, ok := design.Policy().(types.CollectionPolicy)
+	if !ok {
+		return nil, base.NewBaseOperationProcessReasonError("expected %T, not %T", types.CollectionPolicy{}, design.Policy()), nil
+	}
 
 	var sts []base.StateMergeValue
 	whitelist := fact.Whitelist()
@@ -142,7 +154,7 @@ func (opp *UpdateModelConfigProcessor) Process(
 
 	de := types.NewDesign(
 		design.Contract(), design.Creator(), design.Active(), design.Count(),
-		types.NewCollectionPolicy(fact.name, fact.royalty, fact.uri, fact.whitelist),
+		types.NewCollectionPolicy(policy.Name(), policy.Symbol(), fact.royalty, fact.uri, fact.whitelist),
 	)
 	sts = append(sts, cstate.NewStateMergeValue(state.NFTStateKey(fact.contract, state.CollectionKey), state.NewCollectionStateValue(de)))
 

@@ -17,6 +17,7 @@ func (fact RegisterModelFact) MarshalBSON() ([]byte, error) {
 		"sender":           fact.sender,
 		"contract":         fact.contract,
 		"name":             fact.name,
+		"symbol":           fact.symbol,
 		"royalty":          fact.royalty,
 		"uri":              fact.uri,
 		"minter_whitelist": fact.minterWhitelist,
@@ -29,6 +30,7 @@ type RegisterModelFactBSONUnmarshaler struct {
 	Sender    string   `bson:"sender"`
 	Contract  string   `bson:"contract"`
 	Name      string   `bson:"name"`
+	Symbol    string   `bson:"symbol"`
 	Royalty   uint     `bson:"royalty"`
 	URI       string   `bson:"uri"`
 	Whitelist []string `bson:"minter_whitelist"`
@@ -57,7 +59,7 @@ func (fact *RegisterModelFact) DecodeBSON(b []byte, enc *bsonenc.Encoder) error 
 	}
 	fact.BaseHinter = hint.NewBaseHinter(ht)
 
-	if err := fact.unmarshal(enc, uf.Sender, uf.Contract, uf.Name, uf.Royalty, uf.URI, uf.Whitelist, uf.Currency); err != nil {
+	if err := fact.unmarshal(enc, uf.Sender, uf.Contract, uf.Name, uf.Symbol, uf.Royalty, uf.URI, uf.Whitelist, uf.Currency); err != nil {
 		return common.DecorateError(err, common.ErrDecodeBson, *fact)
 	}
 

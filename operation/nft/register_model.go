@@ -22,6 +22,7 @@ type RegisterModelFact struct {
 	sender          base.Address
 	contract        base.Address
 	name            types.CollectionName
+	symbol          types.CollectionSymbol
 	royalty         types.PaymentParameter
 	uri             types.URI
 	minterWhitelist []base.Address
@@ -33,6 +34,7 @@ func NewRegisterModelFact(
 	sender base.Address,
 	contract base.Address,
 	name types.CollectionName,
+	symbol types.CollectionSymbol,
 	royalty types.PaymentParameter,
 	uri types.URI,
 	whitelist []base.Address,
@@ -44,6 +46,7 @@ func NewRegisterModelFact(
 		sender:          sender,
 		contract:        contract,
 		name:            name,
+		symbol:          symbol,
 		royalty:         royalty,
 		uri:             uri,
 		minterWhitelist: whitelist,
@@ -63,6 +66,7 @@ func (fact RegisterModelFact) IsValid(b []byte) error {
 		fact.sender,
 		fact.contract,
 		fact.name,
+		fact.symbol,
 		fact.royalty,
 		fact.uri,
 		fact.currency,
@@ -123,6 +127,7 @@ func (fact RegisterModelFact) Bytes() []byte {
 		fact.sender.Bytes(),
 		fact.contract.Bytes(),
 		fact.name.Bytes(),
+		fact.symbol.Bytes(),
 		fact.royalty.Bytes(),
 		fact.uri.Bytes(),
 		fact.currency.Bytes(),
@@ -144,6 +149,10 @@ func (fact RegisterModelFact) Contract() base.Address {
 
 func (fact RegisterModelFact) Name() types.CollectionName {
 	return fact.name
+}
+
+func (fact RegisterModelFact) Symbol() types.CollectionSymbol {
+	return fact.symbol
 }
 
 func (fact RegisterModelFact) Royalty() types.PaymentParameter {

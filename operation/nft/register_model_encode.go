@@ -12,6 +12,7 @@ func (fact *RegisterModelFact) unmarshal(
 	sd string,
 	ca string,
 	nm string,
+	sym string,
 	ry uint,
 	uri string,
 	bws []string,
@@ -26,6 +27,7 @@ func (fact *RegisterModelFact) unmarshal(
 	fact.sender = sender
 
 	fact.name = types.CollectionName(nm)
+	fact.symbol = types.CollectionSymbol(sym)
 	fact.royalty = types.PaymentParameter(ry)
 	fact.uri = types.URI(uri)
 

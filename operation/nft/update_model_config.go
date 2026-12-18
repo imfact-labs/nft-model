@@ -21,7 +21,6 @@ type UpdateModelConfigFact struct {
 	base.BaseFact
 	sender    base.Address
 	contract  base.Address
-	name      types.CollectionName
 	royalty   types.PaymentParameter
 	uri       types.URI
 	whitelist []base.Address
@@ -31,7 +30,6 @@ type UpdateModelConfigFact struct {
 func NewUpdateModelConfigFact(
 	token []byte,
 	sender, contract base.Address,
-	name types.CollectionName,
 	royalty types.PaymentParameter,
 	uri types.URI,
 	whitelist []base.Address,
@@ -43,7 +41,6 @@ func NewUpdateModelConfigFact(
 		BaseFact:  bf,
 		sender:    sender,
 		contract:  contract,
-		name:      name,
 		royalty:   royalty,
 		uri:       uri,
 		whitelist: whitelist,
@@ -73,7 +70,6 @@ func (fact UpdateModelConfigFact) IsValid(b []byte) error {
 		nil, false,
 		fact.sender,
 		fact.contract,
-		fact.name,
 		fact.royalty,
 		fact.uri,
 		fact.currency,
@@ -123,7 +119,6 @@ func (fact UpdateModelConfigFact) Bytes() []byte {
 		fact.Token(),
 		fact.sender.Bytes(),
 		fact.contract.Bytes(),
-		fact.name.Bytes(),
 		fact.royalty.Bytes(),
 		fact.uri.Bytes(),
 		fact.currency.Bytes(),
@@ -141,10 +136,6 @@ func (fact UpdateModelConfigFact) Sender() base.Address {
 
 func (fact UpdateModelConfigFact) Contract() base.Address {
 	return fact.contract
-}
-
-func (fact UpdateModelConfigFact) Name() types.CollectionName {
-	return fact.name
 }
 
 func (fact UpdateModelConfigFact) Royalty() types.PaymentParameter {

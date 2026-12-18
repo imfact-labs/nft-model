@@ -50,20 +50,55 @@ func (cn CollectionName) String() string {
 	return string(cn)
 }
 
+var (
+	MinLengthCollectionSymbol = 3
+	MaxLengthCollectionSymbol = 10
+	ReCollectionSymbol        = `[A-Z0-9][A-Z0-9_\.\!\$\*\@]*[A-Z0-9]`
+	ReValidCollectionSymbol   = regexp.MustCompile(`^` + ReCollectionSymbol + `$`)
+	ReSpecialCh               = `[^\s:/?#\[\]$@]*`
+	ReValidSpcecialCh         = regexp.MustCompile(`^` + ReSpecialCh + `$`)
+)
+
+type CollectionSymbol string
+
+func (cid CollectionSymbol) Bytes() []byte {
+	return []byte(cid)
+}
+
+func (cid CollectionSymbol) String() string {
+	return string(cid)
+}
+
+func (cid CollectionSymbol) IsValid([]byte) error {
+	if l := len(cid); l < MinLengthCollectionSymbol || l > MaxLengthCollectionSymbol {
+		return common.ErrValOOR.Wrap(
+			errors.Errorf("invalid length of collection symbol, %d <= %d <= %d", MinLengthCollectionSymbol, l, MaxLengthCollectionSymbol))
+	} else if !ReValidCollectionSymbol.Match([]byte(cid)) {
+		return common.ErrValueInvalid.Wrap(
+			errors.Errorf("collection symbol %v, must match regex `^[A-Z0-9][A-Z0-9_\\.\\!\\$\\*\\@]*[A-Z0-9]$`", cid))
+	}
+
+	return nil
+}
+
 var CollectionPolicyHint = hint.MustNewHint("mitum-nft-collection-policy-v0.0.1")
 
 type CollectionPolicy struct {
 	hint.BaseHinter
 	name      CollectionName
+	symbol    CollectionSymbol
 	royalty   PaymentParameter
 	uri       URI
 	whitelist []base.Address
 }
 
-func NewCollectionPolicy(name CollectionName, royalty PaymentParameter, uri URI, whitelist []base.Address) CollectionPolicy {
+func NewCollectionPolicy(
+	name CollectionName, symbol CollectionSymbol, royalty PaymentParameter,
+	uri URI, whitelist []base.Address) CollectionPolicy {
 	return CollectionPolicy{
 		BaseHinter: hint.NewBaseHinter(CollectionPolicyHint),
 		name:       name,
+		symbol:     symbol,
 		royalty:    royalty,
 		uri:        uri,
 		whitelist:  whitelist,
@@ -74,6 +109,7 @@ func (policy CollectionPolicy) IsValid([]byte) error {
 	if err := util.CheckIsValiders(nil, false,
 		policy.BaseHinter,
 		policy.name,
+		policy.symbol,
 		policy.royalty,
 		policy.uri,
 	); err != nil {
@@ -106,6 +142,7 @@ func (policy CollectionPolicy) Bytes() []byte {
 
 	return util.ConcatBytesSlice(
 		policy.name.Bytes(),
+		policy.symbol.Bytes(),
 		policy.royalty.Bytes(),
 		policy.uri.Bytes(),
 		util.ConcatBytesSlice(as...),
@@ -114,6 +151,10 @@ func (policy CollectionPolicy) Bytes() []byte {
 
 func (policy CollectionPolicy) Name() CollectionName {
 	return policy.name
+}
+
+func (policy CollectionPolicy) Symbol() CollectionSymbol {
+	return policy.symbol
 }
 
 func (policy CollectionPolicy) Royalty() PaymentParameter {
@@ -139,6 +180,10 @@ func (policy CollectionPolicy) Equal(c BasePolicy) bool {
 	}
 
 	if policy.name != cPolicy.name {
+		return false
+	}
+
+	if policy.symbol != cPolicy.symbol {
 		return false
 	}
 

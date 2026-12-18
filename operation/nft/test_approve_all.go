@@ -14,6 +14,7 @@ import (
 type TestDelegateProcessor struct {
 	*test.BaseTestOperationProcessorWithItem[ApproveAll, ApproveAllItem]
 	name    types.CollectionName
+	symbol  types.CollectionSymbol
 	royalty types.PaymentParameter
 	uri     types.URI
 }
@@ -119,7 +120,7 @@ func (t *TestDelegateProcessor) SetService(
 		whs = append(whs, wh.Address())
 	}
 
-	policy := types.NewCollectionPolicy(t.name, t.royalty, t.uri, whs)
+	policy := types.NewCollectionPolicy(t.name, t.symbol, t.royalty, t.uri, whs)
 	design := types.NewDesign(contract, sender, true, 0, policy)
 
 	st := common.NewBaseState(base.Height(1), state.NFTStateKey(design.Contract(), state.CollectionKey), state.NewCollectionStateValue(design), nil, []util.Hash{})

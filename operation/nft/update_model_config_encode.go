@@ -11,7 +11,6 @@ func (fact *UpdateModelConfigFact) unpack(
 	enc encoder.Encoder,
 	sd string,
 	ct string,
-	nm string,
 	ry uint,
 	uri string,
 	bws []string,
@@ -31,7 +30,6 @@ func (fact *UpdateModelConfigFact) unpack(
 	}
 	fact.contract = contract
 
-	fact.name = types.CollectionName(nm)
 	fact.royalty = types.PaymentParameter(ry)
 	fact.uri = types.URI(uri)
 

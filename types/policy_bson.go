@@ -11,6 +11,7 @@ func (policy CollectionPolicy) MarshalBSON() ([]byte, error) {
 	return bsonenc.Marshal(bson.M{
 		"_hint":            policy.Hint().String(),
 		"name":             policy.name,
+		"symbol":           policy.symbol,
 		"royalty":          policy.royalty,
 		"uri":              policy.uri,
 		"minter_whitelist": policy.whitelist,
@@ -20,6 +21,7 @@ func (policy CollectionPolicy) MarshalBSON() ([]byte, error) {
 type PolicyBSONUnmarshaler struct {
 	Hint    string   `bson:"_hint"`
 	Name    string   `bson:"name"`
+	Symbol  string   `bson:"symbol"`
 	Royalty uint     `bson:"royalty"`
 	URI     string   `bson:"uri"`
 	Whites  []string `bson:"minter_whitelist"`
@@ -38,5 +40,5 @@ func (policy *CollectionPolicy) DecodeBSON(b []byte, enc *bsonenc.Encoder) error
 		return e.Wrap(err)
 	}
 
-	return policy.unpack(enc, ht, u.Name, u.Royalty, u.URI, u.Whites)
+	return policy.unpack(enc, ht, u.Name, u.Symbol, u.Royalty, u.URI, u.Whites)
 }

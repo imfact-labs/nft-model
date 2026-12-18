@@ -15,6 +15,7 @@ type RegisterModelFactJSONMarshaler struct {
 	Sender    base.Address           `json:"sender"`
 	Contract  base.Address           `json:"contract"`
 	Name      types.CollectionName   `json:"name"`
+	Symbol    types.CollectionSymbol `json:"symbol"`
 	Royalty   types.PaymentParameter `json:"royalty"`
 	URI       types.URI              `json:"uri"`
 	Whitelist []base.Address         `json:"minter_whitelist"`
@@ -27,6 +28,7 @@ func (fact RegisterModelFact) MarshalJSON() ([]byte, error) {
 		Sender:                fact.sender,
 		Contract:              fact.contract,
 		Name:                  fact.name,
+		Symbol:                fact.symbol,
 		Royalty:               fact.royalty,
 		URI:                   fact.uri,
 		Whitelist:             fact.minterWhitelist,
@@ -39,6 +41,7 @@ type RegisterModelFactJSONUnmarshaler struct {
 	Sender    string   `json:"sender"`
 	Contract  string   `json:"contract"`
 	Name      string   `json:"name"`
+	Symbol    string   `json:"symbol"`
 	Royalty   uint     `json:"royalty"`
 	URI       string   `json:"uri"`
 	Whitelist []string `json:"minter_whitelist"`
@@ -52,7 +55,7 @@ func (fact *RegisterModelFact) DecodeJSON(b []byte, enc encoder.Encoder) error {
 	}
 
 	fact.BaseFact.SetJSONUnmarshaler(u.BaseFactJSONUnmarshaler)
-	if err := fact.unmarshal(enc, u.Sender, u.Contract, u.Name, u.Royalty, u.URI, u.Whitelist, u.Currency); err != nil {
+	if err := fact.unmarshal(enc, u.Sender, u.Contract, u.Name, u.Symbol, u.Royalty, u.URI, u.Whitelist, u.Currency); err != nil {
 		return common.DecorateError(err, common.ErrDecodeJson, *fact)
 	}
 
