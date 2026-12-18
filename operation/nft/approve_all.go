@@ -170,6 +170,7 @@ func (fact ApproveAllFact) ActiveContract() []base.Address {
 func (fact ApproveAllFact) DupKey() (map[types.DuplicationKeyType][]string, error) {
 	r := make(map[types.DuplicationKeyType][]string)
 	dupSet := make(map[string]struct{}, len(fact.items))
+	dupSetB := make(map[string]struct{}, len(fact.items))
 	for _, item := range fact.items {
 		key := fmt.Sprintf("%s:%s", item.contract.String(), fact.sender.String())
 		_, found := dupSet[key]
@@ -179,6 +180,15 @@ func (fact ApproveAllFact) DupKey() (map[types.DuplicationKeyType][]string, erro
 				key,
 			)
 			dupSet[key] = struct{}{}
+		}
+		key = item.approved.String()
+		_, found = dupSetB[key]
+		if !found {
+			r[extras.DuplicationKeyTypeNewAddress] = append(
+				r[extras.DuplicationKeyTypeNewAddress],
+				key,
+			)
+			dupSetB[key] = struct{}{}
 		}
 	}
 

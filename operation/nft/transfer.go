@@ -172,9 +172,19 @@ func (fact TransferFact) ActiveContract() []base.Address {
 
 func (fact TransferFact) DupKey() (map[types.DuplicationKeyType][]string, error) {
 	r := make(map[types.DuplicationKeyType][]string)
+	dupSet := make(map[string]struct{}, len(fact.items))
 	for _, item := range fact.items {
 		r[processor.DuplicationTypeContractNFT] = append(
 			r[processor.DuplicationTypeContractNFT], fmt.Sprintf("%s:%v", item.contract.String(), item.nftIdx))
+		key := item.receiver.String()
+		_, found := dupSet[key]
+		if !found {
+			r[extras.DuplicationKeyTypeNewAddress] = append(
+				r[extras.DuplicationKeyTypeNewAddress],
+				key,
+			)
+			dupSet[key] = struct{}{}
+		}
 	}
 
 	return r, nil
