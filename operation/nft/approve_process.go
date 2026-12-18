@@ -171,8 +171,6 @@ func (ipp *ApproveItemProcessor) Close() {
 	ipp.item = ApproveItem{}
 
 	approveItemProcessorPool.Put(ipp)
-
-	return
 }
 
 type ApproveProcessor struct {
@@ -212,6 +210,7 @@ func (opp *ApproveProcessor) PreProcess(
 	fact, ok := op.Fact().(ApproveFact)
 	if !ok {
 		return ctx, base.NewBaseOperationProcessReasonError(
+			"%v",
 			common.ErrMPreProcess.
 				Wrap(common.ErrMTypeMismatch).
 				Errorf("expected %T, not %T", ApproveFact{}, op.Fact())), nil
@@ -219,6 +218,7 @@ func (opp *ApproveProcessor) PreProcess(
 
 	if err := fact.IsValid(nil); err != nil {
 		return ctx, base.NewBaseOperationProcessReasonError(
+			"%v",
 			common.ErrMPreProcess.
 				Errorf("%v", err)), nil
 	}
@@ -228,6 +228,7 @@ func (opp *ApproveProcessor) PreProcess(
 		ipc, ok := ip.(*ApproveItemProcessor)
 		if !ok {
 			return nil, base.NewBaseOperationProcessReasonError(
+				"%v",
 				common.ErrMTypeMismatch.Errorf("expected ApproveItemProcessor, not %T", ip)), nil
 		}
 
@@ -237,6 +238,7 @@ func (opp *ApproveProcessor) PreProcess(
 
 		if err := ipc.PreProcess(ctx, op, getStateFunc); err != nil {
 			return nil, base.NewBaseOperationProcessReasonError(
+				"%v",
 				common.ErrMPreProcess.Errorf("%v", err),
 			), nil
 		}

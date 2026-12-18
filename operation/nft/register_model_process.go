@@ -64,6 +64,7 @@ func (opp *RegisterModelProcessor) PreProcess(
 	fact, ok := op.Fact().(RegisterModelFact)
 	if !ok {
 		return ctx, base.NewBaseOperationProcessReasonError(
+			"%v",
 			common.ErrMPreProcess.
 				Wrap(common.ErrMTypeMismatch).
 				Errorf("expected %T, not %T", RegisterModelFact{}, op.Fact())), nil
@@ -71,18 +72,21 @@ func (opp *RegisterModelProcessor) PreProcess(
 
 	if err := fact.IsValid(nil); err != nil {
 		return ctx, base.NewBaseOperationProcessReasonError(
+			"%v",
 			common.ErrMPreProcess.
 				Errorf("%v", err)), nil
 	}
 
 	if found, _ := cstate.CheckNotExistsState(state.NFTStateKey(fact.contract, state.CollectionKey), getStateFunc); found {
 		return ctx, base.NewBaseOperationProcessReasonError(
+			"%v",
 			common.ErrMPreProcess.
 				Wrap(common.ErrMServiceE).Errorf("nft collection for contract account %v", fact.Contract())), nil
 	}
 
 	if found, _ := cstate.CheckNotExistsState(state.NFTStateKey(fact.contract, state.LastIDXKey), getStateFunc); found {
 		return ctx, base.NewBaseOperationProcessReasonError(
+			"%v",
 			common.ErrMPreProcess.
 				Wrap(common.ErrMServiceE).Errorf("nft collection for contract account %v: last index already exists", fact.Contract())), nil
 	}
@@ -91,6 +95,7 @@ func (opp *RegisterModelProcessor) PreProcess(
 	for _, white := range whitelist {
 		if _, _, _, cErr := cstate.ExistsCAccount(white, "whitelist", true, false, getStateFunc); cErr != nil {
 			return ctx, base.NewBaseOperationProcessReasonError(
+				"%v",
 				common.ErrMPreProcess.Wrap(common.ErrMCAccountNA).
 					Errorf("%v: whitelist %v is contract account", cErr, white)), nil
 		}

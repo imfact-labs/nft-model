@@ -167,8 +167,6 @@ func (ipp *TransferItemProcessor) Close() {
 	ipp.item = TransferItem{}
 
 	transferItemProcessorPool.Put(ipp)
-
-	return
 }
 
 type TransferProcessor struct {
@@ -208,6 +206,7 @@ func (opp *TransferProcessor) PreProcess(
 	fact, ok := op.Fact().(TransferFact)
 	if !ok {
 		return ctx, base.NewBaseOperationProcessReasonError(
+			"%v",
 			common.ErrMPreProcess.
 				Wrap(common.ErrMTypeMismatch).
 				Errorf("expected %T, not %T", TransferFact{}, op.Fact())), nil
@@ -215,6 +214,7 @@ func (opp *TransferProcessor) PreProcess(
 
 	if err := fact.IsValid(nil); err != nil {
 		return ctx, base.NewBaseOperationProcessReasonError(
+			"%v",
 			common.ErrMPreProcess.
 				Errorf("%v", err)), nil
 	}
@@ -224,6 +224,7 @@ func (opp *TransferProcessor) PreProcess(
 		ipc, ok := ip.(*TransferItemProcessor)
 		if !ok {
 			return nil, base.NewBaseOperationProcessReasonError(
+				"%v",
 				common.ErrMTypeMismatch.Errorf("expected TransferItemProcessor, not %T", ip)), nil
 		}
 
@@ -233,6 +234,7 @@ func (opp *TransferProcessor) PreProcess(
 
 		if err := ipc.PreProcess(ctx, op, getStateFunc); err != nil {
 			return nil, base.NewBaseOperationProcessReasonError(
+				"%v",
 				common.ErrMPreProcess.Errorf("%v", err),
 			), nil
 		}

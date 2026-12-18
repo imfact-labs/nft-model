@@ -99,8 +99,6 @@ func (ipp *DelegateItemProcessor) Close() {
 	ipp.box = nil
 
 	delegateItemProcessorPool.Put(ipp)
-
-	return
 }
 
 type DelegateProcessor struct {
@@ -140,6 +138,7 @@ func (opp *DelegateProcessor) PreProcess(
 	fact, ok := op.Fact().(ApproveAllFact)
 	if !ok {
 		return ctx, base.NewBaseOperationProcessReasonError(
+			"%v",
 			common.ErrMPreProcess.
 				Wrap(common.ErrMTypeMismatch).
 				Errorf("expected %T, not %T", ApproveAllFact{}, op.Fact())), nil
@@ -147,6 +146,7 @@ func (opp *DelegateProcessor) PreProcess(
 
 	if err := fact.IsValid(nil); err != nil {
 		return ctx, base.NewBaseOperationProcessReasonError(
+			"%v",
 			common.ErrMPreProcess.
 				Errorf("%v", err)), nil
 	}
@@ -156,6 +156,7 @@ func (opp *DelegateProcessor) PreProcess(
 			state.NFTStateKey(item.Contract(), state.CollectionKey), "design", getStateFunc)
 		if err != nil {
 			return ctx, base.NewBaseOperationProcessReasonError(
+				"%v",
 				common.ErrMPreProcess.Wrap(common.ErrMServiceNF).
 					Errorf("nft service state for contract account, %v: %v", item.Contract(), err)), nil
 		}
@@ -163,12 +164,14 @@ func (opp *DelegateProcessor) PreProcess(
 		design, err := state.StateCollectionValue(st)
 		if err != nil {
 			return ctx, base.NewBaseOperationProcessReasonError(
+				"%v",
 				common.ErrMPreProcess.Wrap(common.ErrMStateInvalid).
 					Errorf("nft service state value for contract account, %v: %v", item.Contract(), err)), nil
 		}
 
 		if !design.Active() {
 			return ctx, base.NewBaseOperationProcessReasonError(
+				"%v",
 				common.ErrMPreProcess.Wrap(common.ErrMServiceNF).
 					Errorf("nft service state for contract account %v has already been deactivated",
 						item.Contract())), nil
@@ -180,6 +183,7 @@ func (opp *DelegateProcessor) PreProcess(
 		ipc, ok := ip.(*DelegateItemProcessor)
 		if !ok {
 			return nil, base.NewBaseOperationProcessReasonError(
+				"%v",
 				common.ErrMTypeMismatch.Errorf("expected DelegateItemProcessor, not %T", ip)), nil
 		}
 
@@ -190,6 +194,7 @@ func (opp *DelegateProcessor) PreProcess(
 
 		if err := ipc.PreProcess(ctx, op, getStateFunc); err != nil {
 			return nil, base.NewBaseOperationProcessReasonError(
+				"%v",
 				common.ErrMPreProcess.Errorf("%v", err),
 			), nil
 		}

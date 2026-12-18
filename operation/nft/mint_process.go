@@ -122,12 +122,9 @@ func (ipp *MintItemProcessor) Close() {
 	ipp.sender = nil
 	ipp.item = MintItem{}
 	ipp.idx = 0
-	//ipp.box = nil
 	ipp.ns = nil
 
 	mintItemProcessorPool.Put(ipp)
-
-	return
 }
 
 type MintProcessor struct {
@@ -167,6 +164,7 @@ func (opp *MintProcessor) PreProcess(
 	fact, ok := op.Fact().(MintFact)
 	if !ok {
 		return ctx, base.NewBaseOperationProcessReasonError(
+			"%v",
 			common.ErrMPreProcess.
 				Wrap(common.ErrMTypeMismatch).
 				Errorf("expected %T, not %T", MintFact{}, op.Fact())), nil
@@ -174,6 +172,7 @@ func (opp *MintProcessor) PreProcess(
 
 	if err := fact.IsValid(nil); err != nil {
 		return ctx, base.NewBaseOperationProcessReasonError(
+			"%v",
 			common.ErrMPreProcess.
 				Errorf("%v", err)), nil
 	}
@@ -185,6 +184,7 @@ func (opp *MintProcessor) PreProcess(
 				state.NFTStateKey(item.contract, state.CollectionKey), "design", getStateFunc)
 			if err != nil {
 				return nil, base.NewBaseOperationProcessReasonError(
+					"%v",
 					common.ErrMPreProcess.
 						Wrap(common.ErrMServiceNF).Errorf("nft service state for contract account, %v: %v", item.Contract(), err)), nil
 			}
@@ -192,12 +192,14 @@ func (opp *MintProcessor) PreProcess(
 			design, err := state.StateCollectionValue(st)
 			if err != nil {
 				return nil, base.NewBaseOperationProcessReasonError(
+					"%v",
 					common.ErrMPreProcess.
 						Wrap(common.ErrMServiceNF).Errorf("nft service state for contract account, %v: %v", item.Contract(), err)), nil
 			}
 
 			if !design.Active() {
 				return nil, base.NewBaseOperationProcessReasonError(
+					"%v",
 					common.ErrMPreProcess.
 						Wrap(common.ErrMServiceNF).Errorf(
 						"nft service in contract account %v has already been deactivated", item.Contract())), nil
@@ -207,20 +209,22 @@ func (opp *MintProcessor) PreProcess(
 			policy, ok := design.Policy().(types.CollectionPolicy)
 			if !ok {
 				return nil, base.NewBaseOperationProcessReasonError(
+					"%v",
 					common.ErrMPreProcess.
 						Wrap(common.ErrMTypeMismatch).
 						Errorf("expected %T, not %T", types.CollectionPolicy{}, design.Policy())), nil
 			}
 
-			whitelist := policy.Whitelist()
 			_, cSt, aErr, cErr := cstate.ExistsCAccount(
 				item.Contract(), "contract", true, true, getStateFunc)
 			if aErr != nil {
 				return ctx, base.NewBaseOperationProcessReasonError(
+					"%v",
 					common.ErrMPreProcess.
 						Errorf("%v", aErr)), nil
 			} else if cErr != nil {
 				return ctx, base.NewBaseOperationProcessReasonError(
+					"%v",
 					common.ErrMPreProcess.
 						Errorf("%v", cErr)), nil
 			}
@@ -228,27 +232,24 @@ func (opp *MintProcessor) PreProcess(
 			ca, err := cestate.LoadCAStateValue(cSt)
 			if err != nil {
 				return ctx, base.NewBaseOperationProcessReasonError(
+					"%v",
 					common.ErrMPreProcess.
 						Errorf("%v", err)), nil
 			}
-			if !ca.Owner().Equal(fact.Sender()) {
-				for i := range whitelist {
-					if whitelist[i].Equal(fact.Sender()) {
-						break
-					}
-					if i == len(whitelist)-1 {
-						return ctx, base.NewBaseOperationProcessReasonError(
-							common.ErrMPreProcess.Wrap(common.ErrMAccountNAth).
-								Errorf(
-									"sender %v is neither the owner nor in the minter whitelist of contract account %v",
-									fact.Sender(), item.Contract())), nil
-					}
-				}
+			allowed := ca.Owner().Equal(fact.Sender())
+
+			for _, a := range policy.Whitelist() {
+				allowed = allowed || a.Equal(fact.Sender())
+			}
+
+			if !allowed {
+				return ctx, base.NewBaseOperationProcessReasonError("sender is not a minter"), nil
 			}
 
 			st, err = cstate.ExistsState(state.NFTStateKey(item.contract, state.LastIDXKey), "collection index", getStateFunc)
 			if err != nil {
 				return nil, base.NewBaseOperationProcessReasonError(
+					"%v",
 					common.ErrMPreProcess.
 						Wrap(common.ErrMStateNF).Errorf("collection last index, %v: %v", item.contract, err)), nil
 			}
@@ -256,6 +257,7 @@ func (opp *MintProcessor) PreProcess(
 			nftID, err := state.StateLastNFTIndexValue(st)
 			if err != nil {
 				return nil, base.NewBaseOperationProcessReasonError(
+					"%v",
 					common.ErrMPreProcess.
 						Wrap(common.ErrMStateInvalid).Errorf("collection last index, %v: %v", item.contract, err)), nil
 			}
@@ -269,6 +271,7 @@ func (opp *MintProcessor) PreProcess(
 		ipc, ok := ip.(*MintItemProcessor)
 		if !ok {
 			return nil, base.NewBaseOperationProcessReasonError(
+				"%v",
 				common.ErrMTypeMismatch.Errorf("expected MintItemProcessor, not %T", ip)), nil
 		}
 
@@ -280,6 +283,7 @@ func (opp *MintProcessor) PreProcess(
 
 		if err := ipc.PreProcess(ctx, op, getStateFunc); err != nil {
 			return nil, base.NewBaseOperationProcessReasonError(
+				"%v",
 				common.ErrMPreProcess.Errorf("%v", err),
 			), nil
 		}

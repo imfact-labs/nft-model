@@ -141,8 +141,6 @@ func (ipp *AddSignatureItemProcessor) Close() {
 	ipp.sender = nil
 	ipp.item = AddSignatureItem{}
 	AddSignatureItemProcessorPool.Put(ipp)
-
-	return
 }
 
 type AddSignatureProcessor struct {
@@ -182,6 +180,7 @@ func (opp *AddSignatureProcessor) PreProcess(
 	fact, ok := op.Fact().(AddSignatureFact)
 	if !ok {
 		return ctx, base.NewBaseOperationProcessReasonError(
+			"%v",
 			common.ErrMPreProcess.
 				Wrap(common.ErrMTypeMismatch).
 				Errorf("expected %T, not %T", AddSignatureFact{}, op.Fact())), nil
@@ -189,6 +188,7 @@ func (opp *AddSignatureProcessor) PreProcess(
 
 	if err := fact.IsValid(nil); err != nil {
 		return ctx, base.NewBaseOperationProcessReasonError(
+			"%v",
 			common.ErrMPreProcess.
 				Errorf("%v", err)), nil
 	}
@@ -198,6 +198,7 @@ func (opp *AddSignatureProcessor) PreProcess(
 		ipc, ok := ip.(*AddSignatureItemProcessor)
 		if !ok {
 			return nil, base.NewBaseOperationProcessReasonError(
+				"%v",
 				common.ErrMTypeMismatch.Errorf("expected AddSignatureItemProcessor, not %T", ip)), nil
 		}
 
@@ -207,6 +208,7 @@ func (opp *AddSignatureProcessor) PreProcess(
 
 		if err := ipc.PreProcess(ctx, op, getStateFunc); err != nil {
 			return nil, base.NewBaseOperationProcessReasonError(
+				"%v",
 				common.ErrMPreProcess.Errorf("%v", err),
 			), nil
 		}
