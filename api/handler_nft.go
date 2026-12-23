@@ -38,9 +38,8 @@ func HandleNFT(hd *apic.Handlers, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	contract, err, status := apic.ParseRequest(w, r, "contract")
-	if err != nil {
-		apic.HTTP2ProblemWithError(w, err, status)
+	contract, ok := apic.ParseAddress(hd, w, r, "contract")
+	if !ok {
 		return
 	}
 
@@ -51,7 +50,7 @@ func HandleNFT(hd *apic.Handlers, w http.ResponseWriter, r *http.Request) {
 	}
 
 	if v, err, shared := hd.RG().Do(cachekey, func() (interface{}, error) {
-		return handleNFTInGroup(hd, contract, id)
+		return handleNFTInGroup(hd, contract.String(), id)
 	}); err != nil {
 		apic.HTTP2HandleError(w, err)
 	} else {
@@ -92,15 +91,13 @@ func HandleNFTCollection(hd *apic.Handlers, w http.ResponseWriter, r *http.Reque
 		return
 	}
 
-	contract, err, status := apic.ParseRequest(w, r, "contract")
-	if err != nil {
-		apic.HTTP2ProblemWithError(w, err, status)
-
+	contract, ok := apic.ParseAddress(hd, w, r, "contract")
+	if !ok {
 		return
 	}
 
 	if v, err, shared := hd.RG().Do(cachekey, func() (interface{}, error) {
-		return handleNFTCollectionInGroup(hd, contract)
+		return handleNFTCollectionInGroup(hd, contract.String())
 	}); err != nil {
 		apic.HTTP2HandleError(w, err)
 	} else {
@@ -146,15 +143,13 @@ func HandleNFTs(hd *apic.Handlers, w http.ResponseWriter, r *http.Request) {
 		apic.StringBoolQuery("reverse", reverse),
 	)
 
-	contract, err, status := apic.ParseRequest(w, r, "contract")
-	if err != nil {
-		apic.HTTP2ProblemWithError(w, err, status)
-
+	contract, ok := apic.ParseAddress(hd, w, r, "contract")
+	if !ok {
 		return
 	}
 
 	v, err, shared := hd.RG().Do(cachekey, func() (interface{}, error) {
-		i, filled, err := handleNFTsInGroup(hd, contract, facthash, offset, reverse, limit)
+		i, filled, err := handleNFTsInGroup(hd, contract.String(), facthash, offset, reverse, limit)
 
 		return []interface{}{i, filled}, err
 	})
@@ -289,22 +284,18 @@ func HandleNFTOperators(hd *apic.Handlers, w http.ResponseWriter, r *http.Reques
 		return
 	}
 
-	contract, err, status := apic.ParseRequest(w, r, "contract")
-	if err != nil {
-		apic.HTTP2ProblemWithError(w, err, status)
-
+	contract, ok := apic.ParseAddress(hd, w, r, "contract")
+	if !ok {
 		return
 	}
 
-	account, err, status := apic.ParseRequest(w, r, "address")
-	if err != nil {
-		apic.HTTP2ProblemWithError(w, err, status)
-
+	account, ok := apic.ParseAddress(hd, w, r, "address")
+	if !ok {
 		return
 	}
 
 	if v, err, shared := hd.RG().Do(cachekey, func() (interface{}, error) {
-		return handleNFTOperatorsInGroup(hd, contract, account)
+		return handleNFTOperatorsInGroup(hd, contract.String(), account.String())
 	}); err != nil {
 		apic.HTTP2HandleError(w, err)
 	} else {
