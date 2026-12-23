@@ -106,7 +106,7 @@ func (ipp *AddSignatureItemProcessor) Process(
 		return nil, errors.Errorf("nft value not found, %v: %v", nid, err)
 	}
 
-	signers := nv.Creators()
+	signers := types.NewSigners(append([]types.Signer(nil), nv.Creators().Signers()...))
 
 	idx := signers.IndexByAddress(ipp.sender)
 	if idx < 0 {

@@ -215,6 +215,9 @@ func (opp *DelegateProcessor) Process(
 	boxes := map[string]*types.AllApprovedBook{}
 	for _, item := range fact.Items() {
 		ak := state.StateKeyOperators(item.contract, fact.Sender())
+		if _, found := boxes[ak]; found {
+			continue
+		}
 
 		var operators types.AllApprovedBook
 		switch st, found, err := getStateFunc(ak); {
@@ -229,7 +232,9 @@ func (opp *DelegateProcessor) Process(
 				return nil, base.NewBaseOperationProcessReasonError(
 					"operators book value not found, %v: %w", ak, err), nil
 			} else {
-				operators = *o
+				operators = types.NewAllApprovedBook(
+					append([]base.Address(nil), o.AllApproved()...),
+				)
 			}
 		}
 		boxes[ak] = &operators
